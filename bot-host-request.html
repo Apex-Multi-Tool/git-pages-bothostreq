@@ -1,0 +1,80 @@
+<!--
+{Context-Desc}
+Standalone ApexBettingBot hosting request form (Formspree)
+{/Context-Desc}
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Request a hosted ApexBettingBot</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#120f1a;color:#eeeaf6;font:16px/1.55 system-ui,sans-serif}
+main{max-width:560px;margin:auto}
+img{display:block;width:100%;border-radius:10px}
+h1{font-size:1.7rem;line-height:1.2;margin:24px 0 6px}
+label,legend{display:block;font-weight:600;margin:18px 0 6px}
+input[type=text],input[type=email]{width:100%;padding:12px;font:inherit;color:inherit;background:#1d1929;border:1px solid #4a4260;border-radius:8px}
+fieldset{border:0;padding:0;margin:0}
+.choice{display:flex;gap:10px;align-items:center;font-weight:400;margin:6px 0}
+input:focus-visible,button:focus-visible{outline:3px solid #b48cff;outline-offset:2px}
+input[type=radio]{accent-color:#9146ff}
+button{width:100%;margin-top:24px;padding:14px;font:inherit;font-weight:700;color:#fff;background:#772ce8;border:0;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.6}
+.trap{position:absolute;left:-9999px}
+[hidden]{display:none}
+#status{font-weight:600}
+</style>
+</head>
+<body>
+<main>
+<img src="https://github.com/multitools-ap-mvp/BettingBot-Media/blob/main/TwitchBettingBot-Banner.jpeg?raw=true" alt="ApexBettingBot">
+<h1>Request a hosted ApexBettingBot</h1>
+<p>Tell us your channel and we’ll get the bot running on it. We usually reply within 24 hours.</p>
+
+<form id="f" action="https://formspree.io/f/xrpkoalp" method="POST">
+  <input type="hidden" name="_subject" value="New bot host request">
+  <input class="trap" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+  <label for="name">Your name</label>
+  <input id="name" type="text" name="name" autocomplete="name" required maxlength="80">
+
+  <label for="email">Email address</label>
+  <input id="email" type="email" name="email" autocomplete="email" required>
+
+  <label for="twitch">Twitch username</label>
+  <input id="twitch" type="text" name="twitch_channel" required pattern="[A-Za-z0-9_]{3,25}" title="3–25 letters, numbers or underscores">
+
+  <fieldset>
+    <legend>Bot name</legend>
+    <label class="choice"><input type="radio" name="bot_name_choice" value="standard" checked>Keep the name ApexBettingBot</label>
+    <label class="choice"><input type="radio" name="bot_name_choice" value="custom">Use a custom name</label>
+  </fieldset>
+
+  <div id="customWrap">
+    <label for="custom">Custom bot name</label>
+    <input id="custom" type="text" name="custom_bot_name" maxlength="25">
+  </div>
+
+  <button>Send request</button>
+</form>
+<p id="status" role="status"></p>
+</main>
+<script>
+const f=document.getElementById('f'),s=document.getElementById('status'),
+ wrap=document.getElementById('customWrap'),custom=document.getElementById('custom'),btn=f.querySelector('button');
+function sync(){const on=f.elements.bot_name_choice.value==='custom';wrap.hidden=!on;custom.required=on;custom.disabled=!on}
+f.addEventListener('change',sync);sync();
+f.addEventListener('submit',async e=>{
+  e.preventDefault();btn.disabled=true;s.textContent='Sending…';
+  try{
+    const r=await fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}});
+    if(!r.ok)throw new Error();
+    f.hidden=true;s.textContent='Request sent. We’ll email you soon.';
+  }catch{s.textContent='Your request wasn’t sent. Check your connection and try again.';btn.disabled=false}
+});
+</script>
+</body>
+</html>
